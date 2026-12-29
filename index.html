@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SubTrack</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <h1>SubTrack</h1>
+    <div class="top-actions">
+      <button type="button" id="import">Importer un relevé</button>
+      <button type="button" class="primary" id="add">Ajouter un abonnement</button>
+    </div>
+  </header>
+
+  <main>
+    <p class="notice" id="notice" role="alert" hidden></p>
+
+    <section class="empty" id="empty" hidden>
+      <h2>Combien te coûtent tes abonnements ?</h2>
+      <p>Importe un relevé bancaire en CSV, ajoute-les à la main, ou charge des exemples pour voir comment ça marche. Tout reste dans ce navigateur.</p>
+      <button type="button" id="examples">Charger des exemples</button>
+      <p><a href="guide.html" target="_blank">Où trouver le relevé dans ma banque ?</a></p>
+    </section>
+
+    <div id="dashboard" hidden>
+      <div class="account-bar">
+        <div class="accounts" id="accounts" role="group" aria-label="Comptes"></div>
+        <button type="button" class="link" id="edit-account">Modifier ce compte</button>
+        <button type="button" class="link" id="add-account">Ajouter un compte</button>
+      </div>
+
+      <section class="totals" aria-label="Totaux">
+        <div class="total-main">
+          <p class="amount" id="monthly"></p>
+          <p>par mois en moyenne</p>
+        </div>
+        <div>
+          <p class="amount" id="yearly"></p>
+          <p>par an</p>
+        </div>
+        <div class="saved" id="saved-block">
+          <p class="amount" id="saved"></p>
+          <p>économisés par an</p>
+        </div>
+      </section>
+
+      <div class="columns">
+        <section>
+          <h2>Mes abonnements</h2>
+          <p class="hint">Éteins-en un pour voir ce que tu économiserais, ou retire-le avec ×. Cela ne le résilie pas.</p>
+          <ul class="subs" id="subs"></ul>
+          <p class="nothing" id="no-subs">Aucun abonnement ici pour l'instant.</p>
+        </section>
+
+        <section>
+          <h2>30 prochains jours</h2>
+          <p class="hint" id="upcoming-total"></p>
+          <ol class="upcoming" id="upcoming"></ol>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <div class="undo-bar" id="undo-bar" role="status" hidden>
+    <span id="undo-text"></span>
+    <button type="button" id="undo">Annuler</button>
+  </div>
+
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <form id="form" novalidate>
+      <h2 id="dialog-title"></h2>
+
+      <label for="name">Nom</label>
+      <input id="name" maxlength="60" autocomplete="off" placeholder="Netflix">
+
+      <div class="pair">
+        <div>
+          <label for="price">Prix en euros</label>
+          <input id="price" inputmode="decimal" autocomplete="off" placeholder="9,99">
+        </div>
+        <div>
+          <label for="cycle">Fréquence</label>
+          <select id="cycle"></select>
+        </div>
+      </div>
+
+      <label for="date">Date d'un prélèvement</label>
+      <input id="date" type="date" aria-describedby="date-help">
+      <p class="hint" id="date-help">Le dernier ou le prochain : les suivants sont calculés à partir de là.</p>
+
+      <div id="account-field">
+        <label for="account">Compte bancaire</label>
+        <select id="account"></select>
+      </div>
+
+      <p class="error" id="error" role="alert"></p>
+
+      <div class="actions">
+        <button type="button" class="danger" id="delete">Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" id="cancel">Annuler</button>
+        <button type="submit" class="primary" id="save">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="account-dialog" aria-labelledby="account-title">
+    <form id="account-form" novalidate>
+      <h2 id="account-title"></h2>
+      <label for="account-name">Nom du compte</label>
+      <input id="account-name" maxlength="40" autocomplete="off" placeholder="Compte courant" aria-describedby="account-help">
+      <p class="hint" id="account-help">Un simple nom suffit, pas besoin d'IBAN.</p>
+      <p class="error" id="account-error" role="alert"></p>
+      <div class="actions">
+        <button type="button" class="danger" id="account-delete">Supprimer</button>
+        <span class="spacer"></span>
+        <button type="button" id="account-cancel">Annuler</button>
+        <button type="submit" class="primary">Enregistrer</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="wide" id="import-dialog" aria-labelledby="import-title">
+    <form id="import-form" novalidate>
+      <h2 id="import-title">Importer un relevé</h2>
+      <p class="hint">Le fichier est lu dans ton navigateur et n'est envoyé nulle part. Seuls les abonnements que tu gardes sont enregistrés.</p>
+
+      <div class="pair">
+        <div>
+          <label for="import-account">Compte bancaire</label>
+          <select id="import-account"></select>
+        </div>
+        <div id="import-new">
+          <label for="import-account-name">Nom du nouveau compte</label>
+          <input id="import-account-name" maxlength="40" autocomplete="off" placeholder="Compte courant">
+        </div>
+      </div>
+
+      <label for="import-file">Relevé au format CSV</label>
+      <input id="import-file" type="file" accept=".csv,.tsv,.tab,.txt,text/csv" aria-describedby="import-file-help">
+      <p class="hint" id="import-file-help">Trois mois ou plus donnent de bien meilleurs résultats qu'un seul. <a href="guide.html" target="_blank">Où trouver ce fichier dans ma banque ?</a></p>
+
+      <div id="import-content" hidden>
+        <details id="mapping">
+          <summary>Régler les colonnes</summary>
+          <div class="pair">
+            <div><label for="map-date">Date</label><select id="map-date"></select></div>
+            <div><label for="map-order">Ordre de la date</label>
+              <select id="map-order"><option value="day">Jour, puis mois</option><option value="month">Mois, puis jour</option></select></div>
+            <div><label for="map-name">Marchand ou libellé</label><select id="map-name"></select></div>
+            <div><label for="map-amount">Montant</label><select id="map-amount"></select></div>
+            <div><label for="map-mode">Reconnaître les dépenses</label>
+              <select id="map-mode">
+                <option value="signed">Montants négatifs</option>
+                <option value="debit">Colonne de dépenses seules</option>
+                <option value="direction">Débit ou crédit dans une colonne</option>
+              </select></div>
+            <div id="map-direction-field"><label for="map-direction">Colonne débit ou crédit</label><select id="map-direction"></select></div>
+          </div>
+          <p class="hint preview-title">Premières dépenses lues</p>
+          <ul class="preview" id="preview"></ul>
+        </details>
+
+        <p class="report" id="import-report" role="status"></p>
+        <ul class="found" id="found"></ul>
+      </div>
+
+      <p class="error" id="import-error" role="alert"></p>
+      <div class="actions">
+        <span class="spacer"></span>
+        <button type="button" id="import-cancel">Annuler</button>
+        <button type="submit" class="primary" id="import-save">Valider</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="logic.js"></script>
+  <script src="import.js"></script>
+  <script src="app.js"></script>
+  <script src="import-view.js"></script>
+</body>
+</html>

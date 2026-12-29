@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Tests SubTrack</title>
+<style>
+  body { font: 16px/1.6 system-ui, sans-serif; margin: 2rem; }
+  .ko { color: #b3261e; font-weight: 600; }
+</style>
+<h1 id="summary">Tests en cours…</h1>
+<ul id="results"></ul>
+<script src="logic.js"></script>
+<script src="import.js"></script>
+<script>
+  let failures = 0;
+  let count = 0;
+
+  function check(name, actual, expected) {
+    const ok = JSON.stringify(actual) === JSON.stringify(expected);
+    count++;
+    if (!ok) failures++;
+    const item = document.createElement("li");
+    item.className = ok ? "ok" : "ko";
+    item.textContent = ok
+      ? `OK : ${name}`
+      : `ÉCHEC : ${name} (attendu ${JSON.stringify(expected)}, reçu ${JSON.stringify(actual)})`;
+    document.getElementById("results").append(item);
+  }
+
+  const sub = (cycle, date, cents = 1000, active = true) =>
+    ({ id: "x", name: "Test", cents, cycle, date, active });
+
+  // Dates
+  check("le jour même compte", nextPayment(sub("monthly", "2026-01-15"), "2026-03-15"), "2026-03-15");
+  check("le lendemain passe au mois suivant", nextPayment(sub("monthly", "2026-01-15"), "2026-03-16"), "2026-04-15");
+  check("une date future est conservée", nextPayment(sub("monthly", "2026-05-10"), "2026-03-01"), "2026-05-10");
+  check("le 31 tombe le 28 février", nextPayment(sub("monthly", "2026-01-31"), "2026-02-01"), "2026-02-28");
+  check("puis revient au 31 mars", nextPayment(sub("monthly", "2026-01-31"), "2026-03-01"), "2026-03-31");
+  check("changement d'année", nextPayment(sub("monthly", "2026-12-05"), "2026-12-29"), "2027-01-05");
+  check("29 février annuel", nextPayment(sub("yearly", "2024-02-29"), "2026-01-01"), "2026-02-28");
+  check("trimestriel", nextPayment(sub("quarterly", "2026-01-10"), "2026-04-11"), "2026-07-10");
+  check("hebdo après le changement d'heure", nextPayment(sub("weekly", "2026-03-25"), "2026-03-27"), "2026-04-01");
+  check("date très ancienne", nextPayment(sub("monthly", "1990-06-20"), "2026-12-29"), "2027-01-20");
+
+  // Totaux
+  check("totaux allumés et éteints",
+    totals([sub("monthly", "2026-01-01", 999), sub("yearly", "2026-01-01", 6000), sub("weekly", "2026-01-01", 500, false)]),
+    { yearly: 17988, monthly: 1499, saved: 26000 });
+  check("totaux sans abonnement", totals([]), { yearly: 0, monthly: 0, saved: 0 });
+
+  // Prochains prélèvements
+  check("hebdo répété, bornes incluses",
+    upcomingPayments([sub("weekly", "2026-01-01")], "2026-01-01", 14).map((p) => p.date),
+    ["2026-01-01", "2026-01-08", "2026-01-15"]);
+  check("les abonnements éteints sont ignorés",
+    upcomingPayments([sub("weekly", "2026-01-01", 1000, false)], "2026-01-01", 30), []);
+  check("tri par date",
+    upcomingPayments([sub("monthly", "2026-01-20"), sub("monthly", "2026-01-05")], "2026-01-01", 28).map((p) => p.date),
+    ["2026-01-05", "2026-01-20"]);
+
+  // Saisie
+  check("prix avec virgule", parsePrice("9,99 €"), 999);
+  check("prix avec point", parsePrice("19.9"), 1990);
+  check("prix invalides", ["", "abc", "-5", "0", "1,999"].map(parsePrice), [null, null, null, null, null]);
+  check("date impossible refusée", isValidDate("2026-02-30"), false);
+
+  // Import : montants et dates
+  check("montants",
+    ["-1.234,56", "1,234.56", "+9,99 €", "9,99-", "1 200,00", "1.234", "-5", "abc", "CB 12"].map(parseAmount),
+    [-123456, 123456, 999, -999, 120000, 123400, -500, null, null]);
+  check("dates",
+    ["2026-12-03 10:00:00", "20261203", "03/12/2026", "3-12-26", "31/02/2026", "Spotify"].map((d) => parseDate(d)),
+    ["2026-12-03", "2026-12-03", "2026-12-03", "2026-12-03", null, null]);
+  check("date avec le mois en premier", parseDate("12/03/2026", true), "2026-12-03");
+  check("guillemets et séparateur dans une cellule", splitCSV('a,"b, ""c"""\r\n1,2', ","), [["a", 'b, "c"'], ["1", "2"]]);
+
+  // Import : marchands
+  check("noms de marchands nettoyés",
+    ["PRLV SEPA NETFLIX.COM 8812", "PAYPAL *SPOTIFY P1A2", "/TRTP/SEPA/NAME/Spotify AB/MARF/12", "CB BOULANGERIE DUPONT 12/12", "Disney+", "KLEIN SO SHOP"]
+      .map((l) => merchantInfo(l).key),
+    ["Netflix", "Spotify", "Spotify", "boulangerie dupont", "Disney+", "klein so shop"]);
+
+  // Import : détection
+  const pay = (label, cents, ...dates) => dates.map((date) => ({ label, cents, date }));
+  const detect = (expenses, to = "2026-12-29") =>
+    detectSubscriptions({ expenses: expenses.sort((a, b) => a.date.localeCompare(b.date)), to })
+      .map((d) => [d.name, d.cents, d.cycle, d.confidence, d.stopped, d.excluded]);
+  const monthly = ["2026-10-05", "2026-11-05", "2026-12-07"];
+
+  check("mensuel régulier", detect(pay("Club Echecs", 800, ...monthly)), [["Club Echecs", 800, "monthly", "sure", false, false]]);
+  check("loyer signalé", detect(pay("Huur kamer", 52000, ...monthly))[0][5], true);
+  check("montants variables ignorés",
+    detect([...pay("Energie X", 6000, "2026-10-05"), ...pay("Energie X", 7100, "2026-11-05"), ...pay("Energie X", 8300, "2026-12-05")]), []);
+  check("changement de prix : on garde le dernier",
+    detect([...pay("Club Echecs", 800, "2026-10-05", "2026-11-05"), ...pay("Club Echecs", 900, "2026-12-05")])[0][1], 900);
+  check("deux abonnements chez le même marchand",
+    detect([...pay("Apple", 299, "2026-10-02", "2026-11-02", "2026-12-02"), ...pay("Apple", 999, "2026-10-16", "2026-11-16", "2026-12-16")]).map((d) => d[1]),
+    [299, 999]);
+  check("courses ignorées", detect(pay("Albert Heijn", 1200, "2026-12-01", "2026-12-04", "2026-12-15")), []);
+  check("service connu vu une fois", detect(pay("Netflix", 1399, "2026-12-07")), [["Netflix", 1399, "monthly", "guess", false, false]]);
+  check("abonnement arrêté", detect(pay("Club Echecs", 800, "2026-07-05", "2026-08-05", "2026-09-05"))[0][4], true);
+  check("annuel sur trois ans", detect(pay("Domaine Web", 1500, "2024-11-20", "2025-11-20", "2026-11-20"))[0][2], "yearly");
+
+  // Import : montants variables et cycles de 4 semaines (données inventées)
+  const oldLabel = "SEPA Incasso algemeen doorlopend Incassant: NL00ZZZ0  Naam: Club Sport B.V.     Machtiging: X1   Omschrijving: Membership fee";
+  const newLabel = "/TRTP/SEPA Incasso algemeen doorlopend/CSID/NL00ZZZ0/NAME/Club Sport B.V./MARF/X1/REMI/Membership fee";
+  check("deux formats de libellé, même marchand", [oldLabel, newLabel].map((l) => merchantInfo(l).key), ["club sport", "club sport"]);
+  check("abonnement à prix variable toutes les 4 semaines",
+    detect([...pay(oldLabel, 3000, "2026-09-21"), ...pay(oldLabel, 2000, "2026-10-15"), ...pay(newLabel, 2600, "2026-11-12"), ...pay(newLabel, 2300, "2026-12-10")]),
+    [["Club Sport", 2300, "fourweekly", "sure", false, false]]);
+  check("prélèvement variable sans mention d'abonnement : à vérifier",
+    detect([...pay("PRLV SEPA MACHIN", 2000, "2026-10-05"), ...pay("PRLV SEPA MACHIN", 2600, "2026-11-05"), ...pay("PRLV SEPA MACHIN", 2300, "2026-12-05")])[0].slice(2, 4),
+    ["monthly", "maybe"]);
+  check("mensuel autour de février reste mensuel", detect(pay("Club Echecs", 800, "2026-01-05", "2026-02-03", "2026-03-03"), "2026-03-10")[0][2], "monthly");
+  check("13 prélèvements par an", totals([sub("fourweekly", "2026-01-01", 1000)]).yearly, 13000);
+
+  // Import : comparaison avec la liste
+  const period = { from: "2026-09-01", to: "2026-12-29" };
+  const seen = detectSubscriptions({ expenses: pay("Netflix", 1499, ...monthly), to: period.to });
+  const mine = (values) => ({ ...sub("monthly", "2026-01-07", 1499), name: "Netflix", accountId: "A", ...values });
+  const status = (list, account = "A") => reconcile(seen, list, account, ["A", "B"], period).map((i) => i.status);
+  check("déjà présent", status([mine()]), ["same"]);
+  check("prix changé", status([mine({ cents: 1399 })]), ["update"]);
+  check("même service sur un autre compte", status([mine()], "B"), ["new"]);
+  check("abonnement sans compte rattaché", status([mine({ accountId: "" })]), ["update"]);
+  check("importé avant, disparu depuis", status([mine(), { ...mine({ name: "Club" }), merchant: "club" }]), ["same", "stop"]);
+
+  // Import : fichier sans en-tête (tabulations)
+  const bare = parseTable([10, 11, 12].map((m) =>
+    `123456789\tEUR\t2026${m}05\t500,00\t493,01\t2026${m}05\t-6,99\t/TRTP/SEPA/NAME/SPOTIFY AB/MARF/X${m}`).join("\n"));
+  check("fichier sans en-tête", detect(readTransactions(bare, guessMapping(bare)).expenses),
+    [["Spotify", 699, "monthly", "sure", false, false]]);
+  check("texte quelconque refusé", parseTable("bonjour\ntout le monde"), null);
+
+  document.getElementById("summary").textContent = failures
+    ? `${failures} échec(s) sur ${count} tests`
+    : `${count} tests réussis`;
+</script>
+</html>

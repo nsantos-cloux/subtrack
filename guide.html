@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trouver le relevé de sa banque - SubTrack</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="guide">
+  <header class="top">
+    <a href="index.html">Retour à SubTrack</a>
+  </header>
+
+  <main>
+    <h1>Trouver le bon fichier dans ta banque</h1>
+    <p>Il te faut la liste de tes paiements au format <b>CSV</b>, pas un relevé PDF. Choisis ta banque pour voir où cliquer.</p>
+
+    <ul class="tips">
+      <li><b>Prends au moins 3 mois</b>, ou un an si tu peux : SubTrack repère mieux ce qui revient.</li>
+      <li><b>Un fichier par compte</b>, de préférence depuis un ordinateur.</li>
+      <li><b>N'enregistre pas le fichier avec Excel</b> : il peut modifier les dates et les montants.</li>
+    </ul>
+
+    <section class="banks">
+      <h2>Pays-Bas</h2>
+      <details class="bank" id="abn-amro">
+        <summary>ABN AMRO</summary>
+        <ol>
+          <li>Connecte-toi au site d'ABN AMRO.</li>
+          <li>Ouvre <b>Self service</b>, puis <b>Download transactions</b> (<b>Zelf regelen</b>, puis <b>Bij- en afschrijvingen downloaden</b>).</li>
+          <li>Choisis le compte et la période.</li>
+          <li>Choisis le format <b>TXT</b>, puis télécharge.</li>
+        </ol>
+        <p>ABN ne propose pas de CSV : le TXT le remplace, et le fichier finit souvent par .TAB. Évite « Download account statements », qui ne donne que des PDF. Tu peux remonter à environ 18 mois.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://www.abnamro.nl/en/personal/payments/credit-and-debit-transactions/download.html" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="ing">
+        <summary>ING</summary>
+        <ol>
+          <li>Connecte-toi à Mijn ING sur ordinateur.</li>
+          <li>Ouvre <b>Service</b>, puis <b>Af- en bijschrijvingen downloaden</b>.</li>
+          <li>Choisis le compte et la période.</li>
+          <li>Choisis <b>Kommagescheiden CSV</b>, puis télécharge.</li>
+        </ol>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://support.accounting.nmbrs.com/en/bank/bank-export-formats/ing-bank-export-files" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="rabobank">
+        <summary>Rabobank</summary>
+        <ol>
+          <li>Connecte-toi à Rabo Online Bankieren sur ordinateur.</li>
+          <li>Ouvre <b>Downloads en documenten</b>, puis <b>Transacties downloaden</b>.</li>
+          <li>Choisis un seul compte et la période.</li>
+          <li>Choisis <b>CSV</b>, puis télécharge.</li>
+        </ol>
+        <p>Avec un seul compte sélectionné, tu peux prendre jusqu'à 12 mois. Avec tous tes comptes ensemble, c'est 3 mois.</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://www.btwvriend.nl/hulp/bankafschrift/rabobank" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="asn">
+        <summary>ASN Bank (et ex-SNS, RegioBank)</summary>
+        <ol>
+          <li>Connecte-toi à la banque en ligne d'ASN sur ordinateur.</li>
+          <li>Ouvre <b>Zelf regelen</b>, puis <b>Rekeningen</b>, puis <b>Bij- en afschrijvingen downloaden</b>.</li>
+          <li>Choisis le compte et la période.</li>
+          <li>Choisis <b>CSV</b>, puis télécharge.</li>
+        </ol>
+        <p>L'export se fait sur le site, pas dans l'app.</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://volantea.nl/asn-transacties-importeren" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="bunq">
+        <summary>bunq</summary>
+        <ol>
+          <li>Dans l'app, touche ton <b>profil</b> en haut à gauche.</li>
+          <li>Ouvre <b>Accounting</b>, puis <b>Export Bank Statement</b>.</li>
+          <li>Choisis la période et le format <b>CSV</b>.</li>
+          <li>Touche <b>Export Statement</b>.</li>
+        </ol>
+        <p>Chaque sous-compte bunq a son propre IBAN, donc son propre fichier.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://help.bunq.com/articles/how-do-i-export-a-bank-statement" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="triodos">
+        <summary>Triodos</summary>
+        <ol>
+          <li>Connecte-toi à Internet Bankieren.</li>
+          <li>Ouvre <b>Zelf regelen</b>, puis <b>Downloads</b>, puis <b>Transacties exporteren</b>.</li>
+          <li>Choisis le compte, la période et le format <b>CSV</b>.</li>
+          <li>Clique sur <b>Export aanvragen</b>, puis récupère le fichier dans la liste des téléchargements.</li>
+        </ol>
+        <p>Le fichier disparaît de la liste après environ deux semaines.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://www.triodos.nl/veelgestelde-vragen/hoe-lever-ik-betalingen-aan-vanuit-mijn-boekhoudpakket?id=212875cb4c10" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+    </section>
+
+    <section class="banks">
+      <h2>France</h2>
+      <details class="bank" id="bnp-paribas">
+        <summary>BNP Paribas</summary>
+        <ol>
+          <li>Connecte-toi à mabanque.bnpparibas.</li>
+          <li>Ouvre <b>Comptes et contrats</b> et déplie le compte avec la flèche.</li>
+          <li>Clique sur <b>Télécharger mes opérations</b>.</li>
+          <li>Choisis la période la plus longue et le format <b>CSV</b>.</li>
+        </ol>
+        <p>Selon les guides, le lien peut aussi être dans « Virements et services ».</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://pilotkine.fr/aide/exporter-son-releve-csv-par-banque" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="boursobank">
+        <summary>BoursoBank</summary>
+        <ol>
+          <li>Connecte-toi au site et ouvre ton compte.</li>
+          <li>Choisis la période, puis clique sur <b>Rechercher</b>.</li>
+          <li>Sous les résultats, clique sur <b>Exporter en Format CSV</b>.</li>
+        </ol>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://www.boursobank.com/aide-en-ligne/banque/releves-et-documents-bancaires/question/comment-et-sous-quels-formats-puis-je-exporter-mes-mouvements-de-compte-et-de-carte-bancaire-26780" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="caisse-epargne">
+        <summary>Caisse d'Epargne et Banque Populaire</summary>
+        <ol>
+          <li>Connecte-toi au site et ouvre ton compte.</li>
+          <li>À droite, clique sur <b>Télécharger les opérations</b> (ou <b>Gérer</b>, puis <b>Télécharger les opérations</b> depuis la synthèse).</li>
+          <li>Choisis le format <b>Excel (.csv)</b> et la période.</li>
+          <li>Garde le séparateur <b>;</b> et télécharge.</li>
+        </ol>
+        <p>Pas de bouton « Gérer » ? Clique sur ton nom, puis « Autres réglages », et active les « Fonctionnalités avancées ».</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://www.caisse-epargne.fr/faq-particuliers/comptes-et-documents/operations/comment-exporter-mes-operations/" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="credit-agricole">
+        <summary>Crédit Agricole</summary>
+        <ol>
+          <li>Connecte-toi au site de ta Caisse régionale.</li>
+          <li>Ouvre <b>Documents</b>, puis <b>Télécharger l'historique des opérations</b>.</li>
+          <li>Coche ton compte et choisis la période.</li>
+          <li>Remplace le format proposé, XLSX, par <b>CSV</b>.</li>
+        </ol>
+        <p>Les menus changent d'une Caisse régionale à l'autre.</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://orthophinance.com/docs/manuel/a-saisir-chaque-mois/export-banque/credit-agricole/" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="credit-mutuel">
+        <summary>Crédit Mutuel et CIC</summary>
+        <ol>
+          <li>Connecte-toi au site de ta banque.</li>
+          <li>Ouvre <b>Situation</b>, puis <b>Téléchargement</b>.</li>
+          <li>Choisis <b>CSV</b> et ton compte, puis télécharge.</li>
+          <li>Recommence dans l'onglet <b>Opérations archivées</b> pour les mois plus anciens.</li>
+        </ol>
+        <p>« Dernières opérations » ne couvre que deux mois environ. En Bretagne, dans le Sud-Ouest et le Massif central, les menus sont différents.</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://orthophinance.com/docs/manuel/a-saisir-chaque-mois/export-banque/credit-mutuel/" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="banque-postale">
+        <summary>La Banque Postale</summary>
+        <ol>
+          <li>Connecte-toi à l'Espace Client Internet.</li>
+          <li>Ouvre <b>Comptes &amp; contrats</b>, puis <b>Comptes bancaires</b>.</li>
+          <li>Clique sur <b>Télécharger le détail</b> et vérifie le compte.</li>
+          <li>Choisis <b>CSV</b>, puis confirme.</li>
+        </ol>
+        <p>Le fichier couvre environ 6 mois.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://www.labanquepostale.fr/particulier/faq-centre-aide/comptes-et-cartes/comptes-bancaires/format-telechargement-detail-operations.html" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="societe-generale">
+        <summary>Société Générale (SG)</summary>
+        <ol>
+          <li>Connecte-toi à particuliers.sg.fr et ouvre ton compte.</li>
+          <li>Dans la liste des opérations, cherche le bouton d'<b>export</b> ou de <b>téléchargement</b>.</li>
+          <li>Choisis <b>CSV</b> et la période la plus longue.</li>
+        </ol>
+        <p>Les guides se contredisent : certains disent que cet export n'existe pas pour les particuliers. S'il est là, il couvre environ 6 mois.</p>
+        <p class="hint">Chemin à confirmer : il vient d'un guide non officiel. <a href="https://www.scancompte.com/banques/exporter-releve-societe-generale" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+    </section>
+
+    <section class="banks">
+      <h2>Dans les deux pays</h2>
+      <details class="bank" id="revolut">
+        <summary>Revolut</summary>
+        <ol>
+          <li>Dans l'app, touche <b>Comptes</b> sous ton solde et choisis le compte en euros.</li>
+          <li>Touche <b>Plus (…)</b>, puis <b>Relevé</b>.</li>
+          <li>Choisis la période et le format <b>Excel</b>, puis génère le fichier.</li>
+        </ol>
+        <p>Le format s'appelle « Excel », mais le fichier est normalement un CSV. S'il finit par .xlsx, SubTrack ne peut pas encore le lire. Il faut un fichier par devise, et SubTrack ne lit que les euros.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://help.revolut.com/en-GB/help/profile-and-plan/managing-my-account/account-statement-per-chosen-currency/" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+      <details class="bank" id="n26">
+        <summary>N26</summary>
+        <ol>
+          <li>Connecte-toi à la version web de N26, pas à l'app.</li>
+          <li>Depuis l'accueil, choisis ton compte, puis <b>Downloads</b> (Téléchargements).</li>
+          <li>Dans l'activité du compte, choisis les dates de début et de fin.</li>
+          <li>Choisis <b>CSV</b>, puis télécharge.</li>
+        </ol>
+        <p>Les relevés mensuels, eux, n'existent qu'en PDF.</p>
+        <p class="hint">D'après l'aide officielle de la banque. <a href="https://support.n26.com/en-eu/account-and-personal-details/bank-statements-and-confirmations/how-to-get-bank-statement-n26" target="_blank" rel="noopener noreferrer">Voir la source</a></p>
+      </details>
+    </section>
+
+    <section class="banks">
+      <h2>Ta banque n'est pas là, ou le menu a changé ?</h2>
+      <p>Sur le site de ta banque, ouvre la liste de tes opérations et cherche « Télécharger », « Exporter », « Downloaden » ou « Export ». Choisis ensuite CSV. Si seul le PDF existe, ajoute tes abonnements à la main.</p>
+      <p>Tape toujours toi-même l'adresse de ta banque. Une fois le relevé importé, tu peux supprimer le fichier : SubTrack n'en a plus besoin.</p>
+      <p class="hint">Chemins relevés en décembre 2026. Les banques changent parfois leurs menus.</p>
+    </section>
+  </main>
+
+  <script>
+    // Un lien comme guide.html#ing ouvre directement la bonne banque.
+    function openFromHash() {
+      const bank = document.getElementById(location.hash.slice(1));
+      if (bank?.matches("details")) {
+        bank.open = true;
+        bank.scrollIntoView();
+      }
+    }
+    window.addEventListener("hashchange", openFromHash);
+    openFromHash();
+  </script>
+</body>
+</html>
